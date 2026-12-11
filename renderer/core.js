@@ -160,6 +160,27 @@ function whileVisible(ms, fn) {
 const meterClass = (p) => (p >= 90 ? 'full' : p >= 75 ? 'warn' : '');
 /** A meter fill's --p: the share as 0..1. The CSS scales the fill with it, so updates never cause a layout. */
 const fill = (p) => `--p:${Math.max(0, Math.min(100, p || 0)) / 100}`;
+/** Placeholder rows shaped like a list, under a caption that says what is being read. */
+function skeletonRows(caption, n = 6) {
+  const rows = Array.from({ length: n }, (_, i) => `<div class="sk-row"><i style="--w:${[62, 48, 70, 40, 56, 66][i % 6]}%"></i><i></i></div>`).join('');
+  return `<div class="sk" role="status"><div class="sk-cap">${fmt.esc(caption)}</div>${rows}</div>`;
+}
+
+// Ctrl+1…7 open the pages in sidebar order. Holding Ctrl shows the numbers. Not on a phone, which has no keyboard.
+if (!window.HD_REMOTE) {
+  const pages = $$('.nav button[data-view]:not(.remote-only)');
+  pages.forEach((b, i) => b.insertAdjacentHTML('beforeend', `<kbd aria-hidden="true">${i + 1}</kbd>`));
+  const keys = (on) => document.body.classList.toggle('show-keys', on);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Control') { keys(true); return; }
+    if (!e.ctrlKey || e.altKey || e.shiftKey || e.metaKey || !$('#modal').hidden) return;
+    const b = pages[Number(e.key) - 1];
+    if (b) { e.preventDefault(); keys(false); show(b.dataset.view); }
+  });
+  document.addEventListener('keyup', (e) => { if (e.key === 'Control') keys(false); });
+  window.addEventListener('blur', () => keys(false));
+}
+
 function setMeter(el, p) {
   el.className = `meter ${meterClass(p)}`;
   el.firstElementChild.style.cssText = fill(p);

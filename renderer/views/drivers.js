@@ -16,7 +16,7 @@ views.drivers = (() => {
 
   async function load() {
     loaded = true;
-    $('#dr-table').innerHTML = '<div class="skeleton">Reading drivers…</div>';
+    $('#dr-table').innerHTML = skeletonRows('Reading installed drivers…', 8);
     let r;
     try { r = await hw.drivers(); } catch (e) {
       $('#dr-sub').textContent = e.message;
@@ -67,7 +67,7 @@ views.drivers = (() => {
           <span style="color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmt.esc(d.provider || d.maker)}</span>
           <span class="num">${fmt.esc(d.version)}</span>
           <span class="num ${R.isOldDriver(d) ? 'age-old' : 'age-ok'}" title="${fmt.esc(a.rel || '')}">${fmt.esc(a.text)}</span></div>`;
-      }).join('') : '<div class="skeleton">No drivers match your search.</div>');
+      }).join('') : '<div class="ft-empty">No drivers match your search.</div>');
   }
   $('#dr-search').addEventListener('input', renderTable);
   $('#dr-class').addEventListener('change', renderTable);

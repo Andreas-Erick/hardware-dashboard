@@ -4,12 +4,14 @@ views.overview = (() => {
   const ro = (id) => { const el = $(id); const k = {}; $$('[data-k]', el).forEach((x) => (k[x.dataset.k] = x)); return { el, ...k }; };
   const cpu = ro('#ro-cpu'), mem = ro('#ro-mem'), gpu = ro('#ro-gpu');
   const sparks = {
-    cpu: new Spark(cpu.spark, { max: 100, series: [{ color: C.amber }] }),
+    cpu: new Spark(cpu.spark, { max: 100, series: [{ color: C.ice }] }),
     mem: new Spark(mem.spark, { max: 100, series: [{ color: C.ice }] }),
-    gpu: new Spark(gpu.spark, { max: 100, series: [{ color: C.amber }] }),
+    gpu: new Spark(gpu.spark, { max: 100, series: [{ color: C.ice }] }),
     net: new Spark($('#ov-net-spark'), { series: [{ color: C.ice }, { color: C.amber, fill: false }] }),
   };
   let ping = null;
+  /** A readout's number turns amber when busy and red when nearly full, on the same thresholds as the meters. */
+  const loadState = (el, p) => { const c = meterClass(p || 0); el.classList.toggle('warn', c === 'warn'); el.classList.toggle('hot', c === 'full'); };
 
   function renderStatic(s) {
     const model = [s.system.manufacturer, s.system.model].filter(Boolean).join(' ');
@@ -38,20 +40,21 @@ views.overview = (() => {
       sparks.cpu.push(l.cpu.load);
       const bars = cpu.cores.children;
       l.cpu.cores.forEach((v, i) => bars[i] && bars[i].style.setProperty('--h', Math.max(0, Math.min(100, v)) / 100));
-      cpu.el.classList.toggle('hot', l.cpu.load >= 90);
+      loadState(cpu.el, l.cpu.load);
     }
     if (l.mem) {
       mem.v.textContent = fmt.gb(l.mem.used);
       mem.meta.textContent = `of ${fmt.gb(l.mem.total, 0)} GB, ${fmt.gb(l.mem.available)} GB free`;
       setMeter(mem.meter, l.mem.percent);
       sparks.mem.push(l.mem.percent);
-      mem.el.classList.toggle('hot', l.mem.percent >= 90);
+      loadState(mem.el, l.mem.percent);
     }
     const g = l.gpus[0];
     if (g) {
       gpu.v.textContent = g.util ?? '–';
       gpu.meta.textContent = `${R.shortGpuName(g.name)}${g.temp != null ? `, ${g.temp} °C` : ''}${g.power != null ? `, ${Math.round(g.power)} W` : ''}${g.clock ? `, ${g.clock} MHz` : ''}`;
       sparks.gpu.push(g.util);
+      loadState(gpu.el, g.util);
       if (g.vramTotal) {
         gpu.vram.textContent = `${fmt.gb(g.vramUsed)} of ${fmt.gb(g.vramTotal, 0)} GB`;
         setMeter(gpu.vmeter, (g.vramUsed / g.vramTotal) * 100);

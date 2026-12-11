@@ -39,6 +39,8 @@ function createWindow() {
     title: 'Hardware Dashboard',
     icon: path.join(__dirname, 'build', 'icon.ico'),
     autoHideMenuBar: true,
+    // Shown once the first frame is painted, so the window never opens on half-loaded fonts and layout.
+    show: false,
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#131d25', symbolColor: '#8ea2b2', height: 38 },
     webPreferences: {
@@ -48,6 +50,7 @@ function createWindow() {
       sandbox: true,
     },
   });
+  win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());

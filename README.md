@@ -104,6 +104,8 @@ connection, screen and a speed test from the phone.
 | **Bluetooth** | Adapter, radio, driver, the Bluetooth service, and paired devices with connection state and battery level. |
 | **Health check** | One check per part. Each finding says what was found and what to do, with a button to the right Windows tool. |
 
+Ctrl+1 to Ctrl+7 open the pages in sidebar order; hold Ctrl to see the numbers.
+
 <details>
 <summary>Screenshots of every page</summary>
 

@@ -49,7 +49,7 @@ views.cleanup = (() => {
   async function load() {
     fresh = true;
     for (const [k, v] of items) items.set(k, { ...v, measuring: true });
-    if (!items.size) $('#cleanup').innerHTML = '<div class="skeleton">Measuring…</div>';
+    if (!items.size) $('#cleanup').innerHTML = skeletonRows('Measuring caches, temp files and the Recycle Bin…', 5);
     else render();
     await attempt(() => hw.cleanupList());
     render();
