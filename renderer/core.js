@@ -93,7 +93,8 @@ function show(id) {
 $$('.nav button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
 
 async function relaunchAdmin() {
-  if (!(await attempt(() => hw.relaunchAdmin()))) toast('Restart as administrator was cancelled.', true);
+  // false: the user declined the Windows prompt. undefined: attempt() has already shown why it failed.
+  if ((await attempt(() => hw.relaunchAdmin())) === false) toast('Restart as administrator was cancelled.', true);
 }
 // Actions anywhere on the page, including the ones in health findings.
 document.addEventListener('click', (e) => {

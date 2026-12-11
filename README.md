@@ -66,6 +66,32 @@ npx electron .
 
 </details>
 
+## On your phone
+
+Click **Phone** at the top of the window and turn on **Let phones on my
+Wi-Fi connect**. Scan the QR code with the phone's camera, and the
+dashboard opens in the phone's browser. Use **Add to Home Screen** to keep
+it as an app icon. It works on Android and iPhone, with nothing to install
+from a store.
+
+The phone shows the same pages, reading the PC: live readings, health
+checks, the disk map, clean up, drivers, internet and Bluetooth. Scans,
+speed tests and clearing caches run on the PC. Windows tools and settings
+open on the PC, and driver download pages open on the phone. There is
+also a **This phone** page with the phone's own battery (Android only),
+connection, screen and a speed test from the phone.
+
+- The phone and the PC must be on the same network, and the PC app must
+  be open. The first time, Windows asks whether to allow private network
+  access: choose Allow.
+- Every request needs the pairing key in the QR code. **Unpair all phones**
+  makes a new key. A paired phone can do what the window can (including
+  moving files to the Recycle Bin, after a confirmation), except restart
+  the app as administrator.
+- The connection is plain HTTP on port 47615 (`HD_PHONE_PORT` changes it),
+  so only turn it on for networks you trust. It stays off until you turn
+  it on.
+
 ## What it shows
 
 | Page | What you get |
@@ -146,12 +172,15 @@ npx electron .
 
 **Non-goals**
 
+- A native phone app in the stores, or reading a phone's internals. Phones
+  only let web pages see a little about themselves (see "On your phone").
 - macOS or Linux. The data comes from Windows tools (CIM, PowerShell,
   `netstat`, `nvidia-smi`), and abstracting them away would hide what
   makes the readings reliable.
 - Tuning, overclocking or fan control. The app reads, it doesn't write
   hardware settings.
 - Background monitoring, alerts or history beyond speed test results.
+  Phone access shows the PC only while the app is open.
 - Live GPU stats for non-NVIDIA cards. There is no vendor-neutral source
   on Windows that doesn't need a driver SDK.
 
@@ -187,6 +216,8 @@ flowchart TD
   MAIN --> HEALTH["health<br/>probes → rules"]
   MAIN --> SCAN["scan<br/>worker thread"]
   MAIN --> MORE["cleanup · drivers<br/>network · bluetooth"]
+  PHONE["Phone browser<br/>same renderer/ + hw-remote.js"] -->|"HTTP + event stream"| PA["src/phone-access.js"]
+  PA --> MAIN
   MON --> SH["src/shell.js<br/>PowerShell + tools"]
   HEALTH --> SH
   MORE --> SH

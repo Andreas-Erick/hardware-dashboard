@@ -479,6 +479,233 @@ h3 { font: 600 15px/1.2 var(--display); margin: 0 0 10px; color: var(--muted); }
   .grid2 { grid-template-columns: 1fr; }
   .specs.cols { grid-template-columns: auto minmax(0, 1fr); }
 }
+/* ---------- Phone access: the Phone button and its dialog (desktop), the banner and pairing screen (phone) ---------- */
+html:not(.remote) .remote-only { display: none !important; }
+.remote .desktop-only { display: none !important; }
+
+.phone-btn {
+  -webkit-app-region: no-drag; display: inline-flex; align-items: center; gap: 7px; margin-left: 10px;
+  background: none; border: 1px solid transparent; border-radius: 99px; padding: 3px 12px 3px 10px;
+  font-size: 13px; color: var(--muted); cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast), transform var(--t-press) var(--ease-out);
+}
+.phone-btn:hover { border-color: var(--line); color: var(--text); }
+.phone-btn:active { transform: scale(0.975); }
+.phone-btn svg { width: 15px; height: 15px; fill: currentColor; }
+.phone-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.phone-btn.on .phone-dot { display: inline-block; }
+
+.phone-modal { width: min(560px, 94vw); }
+.phone-modal .row-between { align-items: center; }
+.phone-modal h2 { margin: 0; }
+.switch { display: flex; align-items: center; gap: 12px; margin: 14px 0 16px; cursor: pointer; font-weight: 700; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { width: 42px; height: 24px; flex: none; border-radius: 99px; background: var(--line-2); position: relative; transition: background-color var(--t-fast); }
+.switch .track i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text); transition: transform var(--t-fast) var(--ease-out); }
+.switch input:checked + .track { background: var(--ok); }
+.switch input:checked + .track i { transform: translateX(18px); background: #0f1820; }
+.switch input:focus-visible + .track { outline: 2px solid var(--ice); outline-offset: 2px; }
+.switch input:disabled + .track { opacity: .5; }
+.phone-pair { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; }
+.phone-pair .qr { background: #fff; border-radius: var(--r-m); padding: 6px; line-height: 0; animation: fade var(--t-enter) var(--ease-out); }
+.phone-pair .qr svg { width: 100%; height: auto; }
+.phone-pair ol { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 8px; }
+.phone-pair ol b { color: var(--text); }
+.phone-modal .phone-url { margin: 16px 0 6px; font-size: 13.5px; }
+.phone-modal code { color: var(--text); font-family: var(--body); background: var(--bg-2); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; user-select: all; }
+.phone-foot { margin-top: 14px; align-items: center; }
+.phone-error { display: flex; gap: 12px; align-items: flex-start; }
+.phone-error svg { width: 20px; height: 20px; flex: none; fill: var(--amber); margin-top: 2px; }
+.phone-error p { margin: 0; color: var(--text); }
+.phone-fine { margin-top: 16px !important; border-top: 1px solid var(--line); padding-top: 12px; max-width: none; }
+.phone-fine b { color: var(--muted); }
+
+.remote-banner {
+  position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 8px); z-index: 130;
+  background: #3a2418; border: 1px solid var(--hot); color: var(--text); border-radius: var(--r-m);
+  padding: 10px 14px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop var(--t-enter) var(--ease-out);
+}
+.pairing { position: fixed; inset: 0; z-index: 140; background: var(--bg); display: grid; place-items: center; padding: 24px; overflow-y: auto; }
+.pairing-card { max-width: 420px; width: 100%; display: grid; gap: 12px; }
+.pairing-card h1 { font-size: 30px; margin: 4px 0 0; }
+.pairing-card p { margin: 0; color: var(--muted); }
+.pairing-card ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.pairing-card label { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.pairing-card input { background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-s); padding: 12px; width: 100%; }
+.pairing-card .btn { justify-content: center; }
+
+.ph-big { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.ph-grid .meter { height: 10px; margin-bottom: 10px; }
+.ph-speed { margin-top: 16px; }
+
+/* ---------- Phone layout: the sidebar becomes a bottom tab bar, and every grid becomes one column ---------- */
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  .main-col { height: auto; flex: 1; min-height: 0; order: 1; }
+  .titlebar { height: auto; padding: calc(env(safe-area-inset-top) + 10px) 16px 6px; }
+  /* Overscrolling the page must not chain into pull-to-refresh, which would reload and drop the scan view. */
+  .main { scrollbar-gutter: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+  /* iOS Safari zooms the page into any text field smaller than 16px. */
+  input, select, textarea { font-size: 16px; }
+  .view { padding: 6px 16px 28px; }
+
+  .side {
+    order: 2; flex: none; border-right: 0; border-top: 1px solid var(--line);
+    padding: 4px 4px calc(env(safe-area-inset-bottom) + 4px);
+  }
+  .brand, .side-live, .nav-group { display: none; }
+  .nav { flex-direction: row; gap: 0; }
+  .nav button.in-more { display: none; }
+  .nav button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 2px 5px; font-size: 11.5px; line-height: 1.15; text-align: center; white-space: nowrap; }
+  .nav button svg { width: 21px; height: 21px; }
+  .nav button.active { background: none; }
+  .nav button.active::before { left: 30%; right: 30%; top: -5px; bottom: auto; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
+  .nav-dot { position: absolute; top: 6px; left: calc(50% + 8px); margin: 0; }
+
+  .main::-webkit-scrollbar { width: 0; }
+  .head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 16px; }
+  h1 { font-size: 30px; margin-bottom: 6px; overflow-wrap: anywhere; }
+  .sub { font-size: 14.5px; }
+  .head-actions { justify-content: flex-start; gap: 8px; }
+  .head-actions .btn { padding: 8px 13px; font-size: 14px; }
+  .btn { padding: 10px 14px; }
+  .btn.small { padding: 7px 12px; }
+
+  /* Overview: the three live readings sit side by side like gauges, so one glance answers "how busy is my PC?". */
+  .readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .readout { padding: 14px 12px 12px; display: flex; flex-direction: column; }
+  .readout + .readout { border-left: 1px solid var(--line); border-top: 0; }
+  .readout:nth-child(3) { border-top: 0; }
+  .ro-head .mini-link, .ro-meta, .vram .row-between { display: none; }
+  .ro-label { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ro-mem .ro-label { font-size: 0; }
+  #ro-mem .ro-label::after { content: 'Memory'; font-size: 12.5px; }
+  .ro-value { gap: 3px; margin: 2px 0 0; flex-wrap: wrap; }
+  .big { font-size: clamp(32px, 10.5vw, 44px); }
+  .unit { font-size: 12.5px; }
+  #ro-mem .unit { font-size: 0; }
+  #ro-mem .unit::after { content: 'GB'; font-size: 12.5px; }
+  .spark { height: 30px; margin: 8px 0 10px; }
+  .readout .meter, .vram .meter { height: 5px; margin-top: auto; }
+  .cores { height: 14px; gap: 1.5px; grid-template-columns: repeat(auto-fill, minmax(3px, 1fr)); margin-top: auto; }
+  .grid4, .grid2 { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+  /* A long label would squeeze its value into a sliver, so labels get a share of the width instead of their own. */
+  .specs, .specs.cols { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .block { padding: 16px; }
+
+  .hc-summary { padding: 14px 16px; gap: 14px; }
+  .hc-row { grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; padding: 14px; }
+  .hc-icon { width: 40px; height: 40px; align-self: start; }
+  .hc-row .chip { grid-column: 2; justify-self: start; }
+  .hc-actions { grid-column: 1 / -1; }
+  .hc-actions .btn { flex: 1; justify-content: center; }
+  .hc-results { padding: 4px 14px 14px; }
+
+  .drive-row { gap: 10px; margin-bottom: 16px; }
+  .drive-card { min-width: 0; flex: 1 1 100%; }
+  .crumbs { flex: 1 1 100%; min-width: 0; order: 3; }
+  .crumbs button { max-width: 20ch; }
+  .tabs { flex: 1; }
+  .tabs button { flex: 1; padding: 7px 6px; white-space: nowrap; font-size: 13px; }
+  .map-wrap { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+  .treemap { height: 58vh; min-height: 300px; }
+  .ex-list { padding: 4px 8px; }
+  .ex-item .acts { opacity: 1; }
+  .legend span:last-child { margin-left: 0 !important; }
+  .icon-btn { width: 40px; height: 40px; }
+  .ft-row { grid-template-columns: minmax(0, 1fr) auto auto !important; gap: 10px; padding: 10px 6px; }
+  .types-row { grid-template-columns: 76px minmax(0, 1fr) auto !important; }
+  .types-row > :nth-child(4) { display: none; }
+
+  .cleanup { padding: 0 16px; }
+  .cu-item { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; padding: 16px 0; }
+  .cu-item > div:first-child { grid-column: 1 / -1; }
+  .cu-item .size { text-align: left; font-size: 22px; }
+  .cu-item .tag { display: table; margin: 6px 0 0; }
+
+  .dr-tools input[type=search] { min-width: 0; flex: 1 1 100%; }
+  .dr-tools select { flex: 1 1 100%; min-width: 0; }
+  .drv-row { grid-template-columns: minmax(0, 1fr) auto !important; gap: 2px 12px; }
+  .drv-row .path { grid-column: 1 / -1; }
+  .drv-row.head-row { display: none; }
+  .key-drivers { grid-template-columns: minmax(0, 1fr); }
+
+  .speed { padding: 18px; gap: 18px; }
+  .speed-main { grid-template-columns: minmax(0, 1fr); }
+  .sg-value span:first-child { font-size: 64px; }
+  .speed-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .speed-results .k { font-size: 12.5px; }
+  .speed-results .v { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .speed-cta { flex-direction: column; align-items: stretch; }
+  .speed-cta .btn { justify-content: center; }
+  .bt-grid { grid-template-columns: minmax(0, 1fr); }
+  .bt-adapter { padding: 16px; }
+
+  .toasts { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 76px); }
+  .toast { max-width: none; }
+  .modal { padding: 20px 18px 16px; }
+  /* Stacked, with Cancel at the bottom where the thumb rests, so the destructive button is never a near miss away. */
+  .modal-actions { flex-direction: column-reverse; gap: 10px; }
+  .modal-actions .btn { width: 100%; justify-content: center; min-height: 48px; }
+}
+/* Touch screens in the phone layout: every control gets a hit area a finger can find (44px, or 40px for small ones). */
+@media (max-width: 760px) and (pointer: coarse) {
+  .btn { min-height: 44px; }
+  .btn.small { min-height: 40px; }
+  /* The pill stays 36px to look like a status, and an invisible margin makes the tap area 44px. */
+  .health-chip { min-height: 36px; padding: 6px 14px 6px 12px; position: relative; }
+  .health-chip::after { content: ''; position: absolute; inset: -4px 0; }
+  /* Taller hit area, same line height on screen. */
+  .link, .mini-link { padding: 12px 0; margin: -10px 0; }
+  .check { min-height: 44px; }
+  .check input { width: 20px; height: 20px; }
+}
+/* The :active press (scale) is the tap feedback; Android's grey flash would sit on top of it. */
+.remote { -webkit-tap-highlight-color: transparent; }
+
+/* The "More" tab and its sheet exist only on a phone (phone-nav.js), and only in the phone layout. */
+.nav-more { display: none; }
+.sheet-back { display: none; }
+@media (max-width: 760px) {
+  .nav-more {
+    display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 3px; position: relative;
+    background: none; border: 0; padding: 7px 2px 5px; font-size: 11.5px; line-height: 1.15; color: var(--muted); cursor: pointer;
+  }
+  .nav-more svg { width: 21px; height: 21px; fill: currentColor; }
+  .nav-more.active, .nav-more[aria-expanded="true"] { color: var(--text); }
+  .nav-more.active svg { color: var(--amber); }
+  .nav-more.active::before { content: ''; position: absolute; left: 30%; right: 30%; top: -5px; height: 3px; border-radius: 0 0 3px 3px; background: var(--amber); }
+  .sheet-back { display: block; position: fixed; inset: 0; z-index: 90; background: rgba(5,10,14,0.55); animation: fade var(--t-enter) var(--ease-out); }
+  .sheet-back[hidden] { display: none; }
+  .sheet {
+    position: absolute; left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 70px);
+    background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-l); padding: 6px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55); animation: sheet-in var(--t-enter) var(--ease-out); transform-origin: bottom right;
+  }
+  .sheet:focus { outline: none; }
+  .sheet button {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%;
+    background: none; border: 0; border-radius: var(--r-m); padding: 10px; text-align: left; cursor: pointer;
+    transition: background-color var(--t-fast);
+  }
+  .sheet button + button { margin-top: 2px; }
+  .sheet button:active, .sheet button.active { background: var(--panel-2); }
+  .sheet svg { width: 40px; height: 40px; padding: 10px; border-radius: 11px; background: var(--bg-2); fill: var(--ice); }
+  .sheet button.active svg { fill: var(--amber); }
+  .sheet b { display: block; font: 600 16px/1.2 var(--display); }
+  .sheet small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+  .sheet-back.closing { pointer-events: none; animation: fade-out var(--t-exit) ease-in forwards; }
+  .sheet-back.closing .sheet { animation: sheet-out var(--t-exit) ease-in forwards; }
+}
+@keyframes sheet-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes sheet-out { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+/* On touch screens a tooltip would stick where the finger lifted. */
+@media (hover: none) {
+  .tm-tip { display: none !important; }
+}
+
 /* Near-zero rather than none, so animationend still fires; the scan bar becomes a still, full bar. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

@@ -47,12 +47,25 @@ views.storage = (() => {
   }
   bus.on('scan', start);
 
+  // There is one scan, shared by the PC window and every phone: a scan started elsewhere shows here too.
+  function follow(root) {
+    if (!root || (state.scan.running && state.scan.root === root)) return;
+    Object.assign(state.scan, { root, cur: root, running: true, done: null, data: null });
+    $('#storage-empty').hidden = true;
+    $('#explorer').hidden = true;
+    $('#scan-progress').hidden = false;
+    $('#sp-title').textContent = `Scanning ${root}`;
+  }
+
   // The scan sends progress four times a second.
   hw.onScanProgress((s) => {
+    follow(s.root);
     $('#sp-stats').textContent = `${fmt.bytes(s.bytes)} found in ${fmt.int(s.files)} files and ${fmt.int(s.dirs)} folders`;
     $('#sp-path').textContent = s.current;
   });
   hw.onScanDone((s) => {
+    if (s.root && s.root !== state.scan.root) Object.assign(state.scan, { root: s.root, cur: s.root, data: null });
+    if (!state.scan.root) return;
     state.scan.running = false;
     state.scan.done = s;
     $('#scan-progress').hidden = true;
@@ -139,7 +152,7 @@ views.storage = (() => {
     for (const i of data.items.slice(0, 160)) { note(i); if (i.sub) i.sub.forEach(note); }
     const parts = [`<span><i style="background:${fmt.FOLDER_COLOR}"></i>Mixed folders</span>`];
     for (const [k, v] of Object.entries(fmt.CATS)) if (used.has(k)) parts.push(`<span><i style="background:${v.color}"></i>${v.label}</span>`);
-    $('#legend').innerHTML = parts.join('') + '<span style="margin-left:auto">Folders take the colour of what fills most of them. Click one to open it.</span>';
+    $('#legend').innerHTML = parts.join('') + `<span style="margin-left:auto">Folders take the colour of what fills most of them. ${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} one to open it.</span>`;
   }
 
   function itemRow(i, parentSize) {

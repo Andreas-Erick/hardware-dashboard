@@ -2,7 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://speed.cloudflare.com;">
+  <!-- The same page opens on a phone through phone access (src/phone-access.js). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1820">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hardware">
+  <link rel="apple-touch-icon" href="../build/icon.png">
+  <link rel="icon" href="../build/icon.png">
   <title>Hardware Dashboard</title>
   <link rel="stylesheet" href="../node_modules/@fontsource-variable/bricolage-grotesque/index.css">
   <link rel="stylesheet" href="../node_modules/@fontsource/atkinson-hyperlegible/400.css">
@@ -25,6 +34,7 @@
       <button data-view="drivers"><svg viewBox="0 0 24 24"><path d="M7 2h10v4h3v12h-3v4H7v-4H4V6h3zm2 2v16h6V4z"/></svg>Drivers</button>
       <button data-view="network"><svg viewBox="0 0 24 24"><path d="M12 18a2 2 0 110 4 2 2 0 010-4zM5 12.5a10 10 0 0114 0l-1.6 1.6a7.7 7.7 0 00-10.8 0zM1.5 9a15 15 0 0121 0l-1.6 1.6a12.7 12.7 0 00-17.8 0z"/></svg>Internet</button>
       <button data-view="bluetooth"><svg viewBox="0 0 24 24"><path d="M11 2h1l6 5.5-4.6 4.5 4.6 4.5L12 22h-1v-7.6l-4.3 4.2-1.4-1.4L10.6 12 5.3 6.8l1.4-1.4L11 9.6zm2 2.6v5l2.6-2.5zm0 9.8v5l2.6-2.5z"/></svg>Bluetooth</button>
+      <button data-view="device" class="remote-only"><svg viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm0 3v13h10V5zm4 14.5v1h2v-1z"/></svg>This phone</button>
     </nav>
     <div class="side-live" id="side-live" aria-label="Live usage">
       <div class="sl"><span>Processor</span><b data-sl="cpu">–</b><div class="sl-bar"><i data-slb="cpu"></i></div></div>
@@ -37,6 +47,7 @@
   <div class="main-col">
     <div class="titlebar">
       <button class="health-chip idle" id="health-chip" data-goto="health"><span class="hc-dot"></span><span id="health-chip-text">Run a health check</span></button>
+      <button class="phone-btn desktop-only" id="phone-btn" title="Open this dashboard on your phone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm0 3v13h10V5zm4 14.5v1h2v-1z"/></svg>Phone<span class="phone-dot"></span></button>
     </div>
     <main class="main">
       <!-- OVERVIEW -->
@@ -267,10 +278,59 @@
         <div class="bt-grid" id="bt-paired"></div>
         <p class="fine bt-foot">Battery levels come from the device itself. For devices that aren't connected, you see the last level Windows heard. The list refreshes every 10 seconds while this page is open.</p>
       </section>
+
+      <!-- THIS PHONE (only on a phone) -->
+      <section class="view" id="view-device">
+        <header class="head">
+          <div>
+            <h1>This phone</h1>
+            <p class="sub" id="ph-sub">Reading what the browser shares…</p>
+          </div>
+        </header>
+        <div class="grid2 ph-grid">
+          <section class="panel block"><div class="block-head"><h2>Battery</h2></div><div id="ph-battery"></div></section>
+          <section class="panel block"><div class="block-head"><h2>Connection</h2></div><dl class="specs" id="ph-conn"></dl></section>
+        </div>
+        <div class="panel speed ph-speed">
+          <div class="speed-main">
+            <div class="speed-gauge">
+              <div class="sg-label" id="ph-sg-label">Download</div>
+              <div class="sg-value"><span id="ph-sg-value" class="idle">0</span><span class="unit">Mbit/s</span></div>
+              <div class="sg-bar"><i id="ph-sg-bar"></i></div>
+            </div>
+            <div class="speed-results">
+              <div><span class="k">Download</span><span class="v" id="ph-down">–</span></div>
+              <div><span class="k">Upload</span><span class="v" id="ph-up">–</span></div>
+              <div><span class="k">Ping</span><span class="v" id="ph-ping">–</span></div>
+            </div>
+            <div class="speed-cta">
+              <button class="btn primary" id="ph-speed-start">Test this phone’s speed</button>
+              <p class="fine">Measures the phone’s own connection, not the PC’s. Uses about 80 MB, which counts toward your plan on mobile data.</p>
+            </div>
+          </div>
+          <div class="speed-history"><h3>Earlier tests on this phone</h3><div id="ph-history"></div></div>
+        </div>
+        <section class="panel block specs-panel">
+          <div class="block-head"><h2>Inside this phone</h2></div>
+          <dl class="specs" id="ph-specs"></dl>
+        </section>
+        <p class="fine bt-foot">Phones only let web pages see a little about themselves. Storage use, temperatures, installed apps and Bluetooth devices stay private, so they aren’t shown here.</p>
+      </section>
     </main>
   </div>
 </div>
 
+<div class="modal-back" id="phone-dialog" hidden>
+  <div class="modal phone-modal" role="dialog" aria-modal="true" aria-labelledby="phone-title">
+    <div class="row-between">
+      <h2 id="phone-title">Use it on your phone</h2>
+      <button class="icon-btn" id="phone-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5L5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg></button>
+    </div>
+    <label class="switch"><input type="checkbox" id="phone-on"><span class="track"><i></i></span>Let phones on my Wi-Fi connect</label>
+    <div id="phone-body"></div>
+    <p class="fine phone-fine">The first time, Windows may ask whether Hardware Dashboard may use private networks: choose <b>Allow</b>. A paired phone can do everything this window can except restart it as administrator, including moving files to the Recycle Bin. The connection isn’t encrypted, so only turn this on at home or on a network you trust. It stays on until you turn it off.</p>
+  </div>
+</div>
 <div class="modal-back" id="modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <h2 id="modal-title"></h2>
@@ -283,12 +343,14 @@
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
+<script src="hw-remote.js"></script>
 <script src="../shared/categories.js"></script>
 <script src="../shared/hardware-rules.js"></script>
 <script src="format.js"></script>
 <script src="charts.js"></script>
 <script src="treemap.js"></script>
 <script src="core.js"></script>
+<script src="phone-pairing.js"></script>
 <script src="views/overview.js"></script>
 <script src="views/storage.js"></script>
 <script src="views/cleanup.js"></script>
@@ -296,6 +358,8 @@
 <script src="views/network.js"></script>
 <script src="views/health.js"></script>
 <script src="views/bluetooth.js"></script>
+<script src="views/device.js"></script>
+<script src="phone-nav.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

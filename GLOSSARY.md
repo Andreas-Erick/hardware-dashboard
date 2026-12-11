@@ -22,3 +22,6 @@ The words the code and the interface share. When the UI and the code name the sa
 | **Rate / bps** | Live network traffic is in bytes per second; speed test results are in bits per second. | `fmt.rate`, `fmt.bps` |
 | **Internet** | The page and health check about connectivity. | `network` |
 | **Demo mode** | The app running on a made-up PC (`HD_DEMO=1`, `npm run demo`), for screenshots and trying it out. Only the data sources are replaced. | `src/demo.js` |
+| **Phone access** | Serving the dashboard over the home network so a phone's browser can open it. Off until turned on with the Phone button. | `src/phone-access.js`, `renderer/hw-remote.js` |
+| **Pairing key** | The random key in the QR code that every phone request must carry. "Unpair all phones" replaces it. | `phoneSettings.key`, `#pair=` |
+| **This phone** | The page, shown only on a phone, about the phone itself, from what its browser shares. | `views.device` |
